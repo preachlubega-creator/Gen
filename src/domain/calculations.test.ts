@@ -122,6 +122,14 @@ test('hasPermission enforces global and sector-scoped RBAC correctly', () => {
   assert.equal(hasPermission(managerCtx, 'operations.write', 2), false);
   assert.equal(hasPermission(managerCtx, 'finance.approve', 1), false);
   assert.equal(hasPermission(managerCtx, 'dashboard.view'), true);
+
+  assert.equal(
+    hasPermission(
+      { ...managerCtx, memberId: null },
+      'dashboard.view'
+    ),
+    false
+  );
 });
 
 test('validateTransactionInput rejects invalid amounts, dates, and missing sector on allocation', () => {

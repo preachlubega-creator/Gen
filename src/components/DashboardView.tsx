@@ -1,4 +1,32 @@
-import { ArrowRight, CheckCircle2, Clock } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Clock3,
+  FolderKanban,
+  Landmark,
+  PieChart,
+  Users,
+  WalletCards,
+} from 'lucide-react';
+import {
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { DashboardCard } from '@/components/dashboard-card';
 import type {
   AuditLogDto,
   MemberDto,
@@ -24,310 +52,372 @@ export function DashboardView({
   auditLogs,
   onNavigate,
 }: DashboardViewProps) {
-  const paidCount = members.filter((m) => m.paymentStatus === 'paid').length;
-  const partialCount = members.filter(
-    (m) => m.paymentStatus === 'partially_paid'
-  ).length;
-  const unpaidCount = members.filter((m) => m.paymentStatus === 'unpaid').length;
+  const [range, setRange] = useState<'Today' | '7 days' | '30 days'>('7 days');
+  const [analyticsMode, setAnalyticsMode] = useState<'sectors' | 'funding'>('sectors');
 
-  const totalExternalAndGrants =
-    financeSummary.externalFunding + financeSummary.donationsAndGrants;
+  const activeMembers = members.filter((member) => member.status === 'active').length;
+  const activeProjects = projects.filter((project) => project.status === 'active').length;
+  const paidCount = members.filter((member) => member.paymentStatus === 'paid').length;
+  const partialCount = members.filter((member) => member.paymentStatus === 'partially_paid').length;
+  const unpaidCount = members.filter((member) => member.paymentStatus === 'unpaid').length;
+
+  const visibleAuditLogs = useMemo(() => {
+    const limit = range === 'Today' ? 3 : range === '7 days' ? 5 : 7;
+    return auditLogs.slice(0, limit);
+  }, [auditLogs, range]);
+
+  const stats = [
+    {
+      label: 'Available balance',
+      value: formatCurrency(financeSummary.currentAvailableBalance),
+      description: `Inflows ${formatCurrency(financeSummary.totalInflows)} · Spend ${formatCurrency(financeSummary.totalActualExpenditure)}`,
+      icon: WalletCards,
+    },
+    {
+      label: 'Funds allocated',
+      value: formatCurrency(financeSummary.totalFundsAllocated),
+      description: `Spend ${formatCurrency(financeSummary.totalActualExpenditure)} · Unallocated ${formatCurrency(financeSummary.unallocatedPool)}`,
+      icon: Landmark,
+    },
+    {
+      label: 'External funding & grants',
+      value: formatCurrency(financeSummary.externalFunding + financeSummary.donationsAndGrants),
+      description: `Revenue generated ${formatCurrency(financeSummary.totalRevenue)}`,
+      icon: PieChart,
+    },
+    {
+      label: 'Registered members',
+      value: String(members.length),
+      description: `${activeMembers} active · Contributions ${formatCurrency(financeSummary.membershipContributions)}`,
+      icon: Users,
+    },
+  ];
 
   return (
-    <div className="space-y-8">
-      {/* Top 4-column financial & membership strip */}
-      <section aria-label="Key organisational metrics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <p className="text-xs font-medium text-slate-500">
-              Current Available Balance
-            </p>
-            <p className="mt-2 text-2xl font-display font-bold font-mono tabular-nums text-slate-900">
-              {formatCurrency(financeSummary.currentAvailableBalance)}
-            </p>
-            <p className="mt-2 text-xs text-slate-500 font-mono tabular-nums">
-              Inflows {formatCurrency(financeSummary.totalInflows)} · Spend{' '}
-              {formatCurrency(financeSummary.totalActualExpenditure)}
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <p className="text-xs font-medium text-slate-500">
-              Total Funds Allocated vs. Spent
-            </p>
-            <p className="mt-2 text-2xl font-display font-bold font-mono tabular-nums text-slate-900">
-              {formatCurrency(financeSummary.totalFundsAllocated)}
-            </p>
-            <p className="mt-2 text-xs text-slate-500 font-mono tabular-nums">
-              Actual Expenditure {formatCurrency(financeSummary.totalActualExpenditure)}
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <p className="text-xs font-medium text-slate-500">
-              External Funding & Revenue
-            </p>
-            <p className="mt-2 text-2xl font-display font-bold font-mono tabular-nums text-emerald-700">
-              {formatCurrency(totalExternalAndGrants)}
-            </p>
-            <p className="mt-2 text-xs text-slate-500 font-mono tabular-nums">
-              Revenue Generated {formatCurrency(financeSummary.totalRevenue)}
-            </p>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-lg p-5">
-            <p className="text-xs font-medium text-slate-500">
-              Registered Members & Dues
-            </p>
-            <p className="mt-2 text-2xl font-display font-bold font-mono tabular-nums text-slate-900">
-              {members.length}
-            </p>
-            <p className="mt-2 text-xs text-slate-500 font-mono tabular-nums">
-              Contributions {formatCurrency(financeSummary.membershipContributions)} ·{' '}
-              {paidCount} Paid / {partialCount} Partial / {unpaidCount} Unpaid
-            </p>
-          </div>
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 px-1">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+            Live workspace / overview
+          </p>
+          <h2 className="mt-1 font-heading text-3xl font-semibold tracking-tight">
+            Organisation overview
+          </h2>
         </div>
-      </section>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center rounded-lg border bg-card p-1" aria-label="Dashboard time range">
+            {(['Today', '7 days', '30 days'] as const).map((item) => (
+              <button
+                type="button"
+                key={item}
+                aria-pressed={range === item}
+                className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+                  range === item
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+                onClick={() => setRange(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigate({ view: 'finance' })}
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+          >
+            Open ledger <ArrowRight className="size-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
-      {/* Main Analytics Split */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <section className="xl:col-span-2 bg-white border border-slate-200 rounded-lg p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Sector Financial Comparisons
-              </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Budget allocated vs. approved operational & project expenditure and revenue
-              </p>
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <DashboardCard key={stat.label} className="min-h-36 justify-between">
+              <CardHeader className="flex flex-row items-center justify-between gap-3">
+                <CardTitle className="text-xs font-medium text-muted-foreground">
+                  {stat.label}
+                </CardTitle>
+                <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-semibold tabular-nums tracking-tight">
+                  {stat.value}
+                </p>
+              </CardContent>
+              <CardFooter className="border-t bg-background text-xs text-muted-foreground">
+                {stat.description}
+              </CardFooter>
+            </DashboardCard>
+          );
+        })}
+
+        <DashboardCard className="gap-0 sm:col-span-2">
+          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 border-b">
+            <div className="grid gap-1">
+              <CardTitle>Financial overview</CardTitle>
+              <CardDescription>
+                {analyticsMode === 'sectors'
+                  ? 'Budget, spend and revenue by sector.'
+                  : 'Where organisation inflows come from.'}
+              </CardDescription>
             </div>
+            <div className="flex items-center rounded-lg border bg-card p-1">
+              <button
+                type="button"
+                aria-label="Show sector comparisons"
+                aria-pressed={analyticsMode === 'sectors'}
+                onClick={() => setAnalyticsMode('sectors')}
+                className={`grid size-8 place-items-center rounded-md transition-colors ${
+                  analyticsMode === 'sectors'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                <BarChart3 className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Show funding composition"
+                aria-pressed={analyticsMode === 'funding'}
+                onClick={() => setAnalyticsMode('funding')}
+                className={`grid size-8 place-items-center rounded-md transition-colors ${
+                  analyticsMode === 'funding'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted'
+                }`}
+              >
+                <PieChart className="size-4" aria-hidden="true" />
+              </button>
+            </div>
+          </CardHeader>
+          <CardContent className="min-h-72 pt-5">
+            {analyticsMode === 'sectors' ? (
+              <div className="grid gap-5">
+                <SectorFinanceComparisonChart sectors={financeSummary.sectorBreakdown} />
+                <div className="overflow-x-auto border-t pt-4">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Sector</TableHead>
+                        <TableHead className="text-right">Members</TableHead>
+                        <TableHead className="text-right">Allocated</TableHead>
+                        <TableHead className="text-right">Actual spend</TableHead>
+                        <TableHead className="text-right">Remaining</TableHead>
+                        <TableHead className="text-right">Revenue</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {financeSummary.sectorBreakdown.map((sector) => (
+                        <TableRow key={sector.sectorId}>
+                          <TableCell>
+                            <button
+                              type="button"
+                              onClick={() => onNavigate({ view: 'sector', sectorSlug: sector.sectorSlug })}
+                              className="font-medium hover:text-primary"
+                            >
+                              {sector.sectorName}
+                            </button>
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{sector.memberCount}</TableCell>
+                          <TableCell className="text-right tabular-nums">{formatCurrency(sector.allocated)}</TableCell>
+                          <TableCell className="text-right tabular-nums">
+                            {formatCurrency(sector.actualExpenditure + sector.projectInvestment)}
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums">{formatCurrency(sector.remainingAllocation)}</TableCell>
+                          <TableCell className="text-right tabular-nums">{formatCurrency(sector.revenue)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            ) : (
+              <FundingCompositionBar summary={financeSummary} />
+            )}
+          </CardContent>
+        </DashboardCard>
+
+        <DashboardCard className="gap-0">
+          <CardHeader className="border-b">
+            <CardTitle className="text-base">Needs attention</CardTitle>
+            <CardDescription>
+              Pending transactions and member contributions.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-1 flex-col justify-center gap-4 py-5">
+            {financeSummary.pendingApprovalCount > 0 ? (
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-amber-100 text-amber-800">
+                  <Clock3 className="size-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">Transactions awaiting review</p>
+                  <p className="text-xs text-muted-foreground">
+                    {financeSummary.pendingApprovalCount} pending approval
+                    {financeSummary.pendingApprovalCount === 1 ? '' : 's'}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground">
+                  <CheckCircle2 className="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="font-medium">All transactions reviewed</p>
+                  <p className="text-xs text-muted-foreground">No pending approvals.</p>
+                </div>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 border-t pt-4 text-xs">
+              <Badge variant="secondary">{paidCount} paid</Badge>
+              <Badge variant="outline">{partialCount} partial</Badge>
+              <Badge variant="outline">{unpaidCount} unpaid</Badge>
+            </div>
+          </CardContent>
+          <CardFooter className="border-t">
             <button
               type="button"
               onClick={() => onNavigate({ view: 'finance' })}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold hover:text-primary"
             >
-              <span>Open Central Ledger</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              Open finance ledger <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
-          </div>
+          </CardFooter>
+        </DashboardCard>
 
-          <SectorFinanceComparisonChart sectors={financeSummary.sectorBreakdown} />
-
-          <div className="overflow-x-auto pt-2">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500">
-                  <th className="py-2.5 pr-4 font-medium">Sector</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Members</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Allocated</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Actual Spend</th>
-                  <th className="py-2.5 px-3 font-medium text-right">Remaining</th>
-                  <th className="py-2.5 pl-3 font-medium text-right">Revenue</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {financeSummary.sectorBreakdown.map((sec) => {
-                  const totalSpend = sec.actualExpenditure + sec.projectInvestment;
-                  return (
-                    <tr key={sec.sectorId} className="hover:bg-slate-50/80">
-                      <td className="py-2.5 pr-4 font-medium text-slate-900">
+        <DashboardCard className="gap-0 sm:col-span-2">
+          <CardHeader className="border-b">
+            <CardTitle className="text-base">Project portfolio</CardTitle>
+            <CardDescription>
+              {projects.length} projects · {activeProjects} active across sectors.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-0">
+            {projects.length > 0 ? (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="ps-6">Project</TableHead>
+                    <TableHead>Sector</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="pe-6 text-right">Progress</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {projects.slice(0, 5).map((project) => (
+                    <TableRow key={project.id}>
+                      <TableCell className="max-w-56 ps-6">
                         <button
                           type="button"
-                          onClick={() =>
-                            onNavigate({
-                              view: 'sector',
-                              sectorSlug: sec.sectorSlug,
-                            })
-                          }
-                          className="hover:text-emerald-700 transition-colors text-left"
+                          onClick={() => onNavigate({ view: 'projects' })}
+                          className="block max-w-full truncate text-left font-medium hover:text-primary"
                         >
-                          {sec.sectorName}
+                          {project.name}
                         </button>
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
-                        {sec.memberCount}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-900">
-                        {formatCurrency(sec.allocated)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-amber-700">
-                        {formatCurrency(totalSpend)}
-                      </td>
-                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-slate-700">
-                        {formatCurrency(sec.remainingAllocation)}
-                      </td>
-                      <td className="py-2.5 pl-3 text-right font-mono tabular-nums text-emerald-700 font-medium">
-                        {formatCurrency(sec.revenue)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-6">
-          <div className="border-b border-slate-100 pb-4">
-            <h2 className="text-base font-semibold text-slate-900">
-              Inflow Sources & Allocation Pool
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Total inflows {formatCurrency(financeSummary.totalInflows)} · Unallocated{' '}
-              {formatCurrency(financeSummary.unallocatedPool)}
-            </p>
-          </div>
-
-          <FundingCompositionBar summary={financeSummary} />
-
-          <div className="pt-3 border-t border-slate-100 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Approval Queue
-              </h3>
-              <button
-                type="button"
-                onClick={() => onNavigate({ view: 'finance' })}
-                className="text-xs font-medium text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0"
-              >
-                Review All
-              </button>
-            </div>
-            {financeSummary.pendingApprovalCount > 0 ? (
-              <div className="flex items-center justify-between bg-amber-50/70 border border-amber-200 rounded-md px-3.5 py-2.5 text-xs text-amber-900">
-                <span className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span>
-                    <strong className="font-mono tabular-nums">
-                      {financeSummary.pendingApprovalCount}
-                    </strong>{' '}
-                    pending transaction(s) awaiting review
-                  </span>
-                </span>
-              </div>
+                        <p className="text-xs text-muted-foreground">{project.code}</p>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {project.sectorName}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={project.status === 'active' ? 'secondary' : 'outline'}>
+                          {project.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="pe-6">
+                        <div className="flex items-center justify-end gap-2">
+                          <div
+                            className="h-1.5 w-16 overflow-hidden rounded-full bg-muted"
+                            role="progressbar"
+                            aria-label={`${project.name} progress`}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={project.latestProgressPct}
+                          >
+                            <span
+                              className="block h-full rounded-full bg-primary"
+                              style={{ width: `${project.latestProgressPct}%` }}
+                            />
+                          </div>
+                          <span className="w-9 text-right text-xs tabular-nums">
+                            {project.latestProgressPct}%
+                          </span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             ) : (
-              <div className="flex items-center gap-2 text-xs text-emerald-700 py-1">
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>All submitted transactions are settled.</span>
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {/* Bottom Row: Project Performance & Recent Activity */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Project Performance
-              </h2>
-              <p className="text-xs text-slate-500">
-                Budget utilization and milestone progress across sectors
+              <p className="px-6 py-10 text-center text-sm text-muted-foreground">
+                No projects are available yet.
               </p>
-            </div>
+            )}
+          </CardContent>
+          <CardFooter className="border-t">
             <button
               type="button"
               onClick={() => onNavigate({ view: 'projects' })}
-              className="text-xs font-medium text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold hover:text-primary"
             >
-              All Projects
+              View all projects <ArrowRight className="size-3.5" aria-hidden="true" />
             </button>
-          </div>
+          </CardFooter>
+        </DashboardCard>
 
-          <div className="divide-y divide-slate-100">
-            {projects.slice(0, 5).map((project) => {
-              const budgetPct =
-                project.budget > 0
-                  ? Math.min(
-                      100,
-                      Math.round((project.expenditure / project.budget) * 100)
-                    )
-                  : 0;
-              return (
-                <div key={project.id} className="py-3.5 space-y-2">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {project.name}
-                      </p>
-                      <p className="text-xs text-slate-500">
-                        {project.sectorName} · {project.code} · Lead:{' '}
-                        {project.managerName ?? 'Unassigned'}
+        <DashboardCard className="gap-0">
+          <CardHeader className="border-b">
+            <CardTitle className="text-base">Recent activity</CardTitle>
+            <CardDescription>{range} audit trail</CardDescription>
+          </CardHeader>
+          <CardContent className="px-0">
+            {visibleAuditLogs.length > 0 ? (
+              <ul className="flex flex-col divide-y divide-border">
+                {visibleAuditLogs.map((log) => (
+                  <li className="flex min-h-16 items-center gap-3 px-5 py-3" key={log.id}>
+                    <span
+                      aria-hidden="true"
+                      className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"
+                    >
+                      <Clock3 className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm leading-snug">{log.summary}</p>
+                      <p className="mt-1 truncate text-xs text-muted-foreground">
+                        {log.actorEmail}
+                        {log.sectorName ? ` · ${log.sectorName}` : ''}
                       </p>
                     </div>
-                    <div className="text-right shrink-0">
-                      <p className="text-xs font-mono tabular-nums font-semibold text-slate-900">
-                        {project.latestProgressPct}% complete
-                      </p>
-                      <p className="text-xs font-mono tabular-nums text-slate-500">
-                        {formatCurrency(project.expenditure)} /{' '}
-                        {formatCurrency(project.budget)}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="h-1.5 w-full bg-slate-100 rounded-sm overflow-hidden">
-                    <div
-                      className="h-full bg-emerald-600"
-                      style={{ width: `${project.latestProgressPct}%` }}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono tabular-nums">
-                    <span>Budget spent: {budgetPct}%</span>
-                    <span>Revenue: {formatCurrency(project.revenue)}</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="bg-white border border-slate-200 rounded-lg p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <div>
-              <h2 className="text-base font-semibold text-slate-900">
-                Recent Organisational Activity
-              </h2>
-              <p className="text-xs text-slate-500">
-                Immutable audit trail of recent administrative & financial actions
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ view: 'governance' })}
-              className="text-xs font-medium text-emerald-700 hover:text-emerald-800 whitespace-nowrap shrink-0"
-            >
-              View Audit Log
-            </button>
-          </div>
-
-          <div className="divide-y divide-slate-100">
-            {auditLogs.slice(0, 7).map((log) => (
-              <div key={log.id} className="py-3 flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-sm text-slate-800">{log.summary}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {log.actorEmail} · {log.action.replace(/_/g, ' ').toLowerCase()}
-                    {log.sectorName ? ` · ${log.sectorName}` : ''}
-                  </p>
-                </div>
-                <time className="text-xs font-mono tabular-nums text-slate-400 shrink-0">
-                  {new Date(log.createdAt).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric',
-                  })}
-                </time>
-              </div>
-            ))}
-            {auditLogs.length === 0 && (
-              <p className="py-6 text-sm text-slate-500">
+                    <time className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                      {new Date(log.createdAt).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-6 py-10 text-center text-sm text-muted-foreground">
                 No administrative activity recorded yet.
               </p>
             )}
-          </div>
-        </section>
+          </CardContent>
+          <CardFooter className="border-t">
+            <button
+              type="button"
+              onClick={() => onNavigate({ view: 'governance' })}
+              className="inline-flex items-center gap-1 text-xs font-semibold hover:text-primary"
+            >
+              Open audit log <ArrowRight className="size-3.5" aria-hidden="true" />
+            </button>
+          </CardFooter>
+        </DashboardCard>
       </div>
     </div>
   );

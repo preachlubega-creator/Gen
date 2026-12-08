@@ -18,7 +18,11 @@ import { recordAuditLog } from './audit.ts';
 
 export const sectorsRouter = Router();
 
-sectorsRouter.get('/', requireAuth, async (_req: AuthRequest, res) => {
+sectorsRouter.get(
+  '/',
+  requireAuth,
+  requirePermission('operations.view'),
+  async (_req: AuthRequest, res) => {
   try {
     await ensureSeeded();
     const sectorRows = await db.select().from(sectors).orderBy(asc(sectors.id));
@@ -50,7 +54,8 @@ sectorsRouter.get('/', requireAuth, async (_req: AuthRequest, res) => {
         projectCount: projectCountsBySector[s.id] ?? 0,
         finance: fin ?? null,
       };
-    });
+      }
+    );
 
     res.json({ sectors: enriched });
   } catch (error) {

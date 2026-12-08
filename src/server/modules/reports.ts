@@ -29,6 +29,10 @@ import { recordAuditLog } from './audit.ts';
 
 export const reportsRouter = Router();
 
+function formatUgxExport(value: number | string): number {
+  return Math.round(Number(value) || 0);
+}
+
 reportsRouter.get(
   '/:reportType',
   requireAuth,
@@ -124,9 +128,9 @@ reportsRouter.get(
           columns = [
             'Member Code',
             'Full Name',
-            'Required ($)',
-            'Paid ($)',
-            'Outstanding ($)',
+            'Required (UGX)',
+            'Paid (UGX)',
+            'Outstanding (UGX)',
             'Payment Status',
             'Installments',
           ];
@@ -136,9 +140,9 @@ reportsRouter.get(
             return [
               m.memberCode,
               m.fullName,
-              sum.contributionRequired.toFixed(2),
-              sum.amountPaid.toFixed(2),
-              sum.outstandingBalance.toFixed(2),
+              formatUgxExport(sum.contributionRequired),
+              formatUgxExport(sum.amountPaid),
+              formatUgxExport(sum.outstandingBalance),
               sum.paymentStatus.replace('_', ' '),
               mPays.length,
             ];
@@ -151,22 +155,22 @@ reportsRouter.get(
           columns = [
             'Sector',
             'Members',
-            'Allocated ($)',
-            'Operational Spend ($)',
-            'Project Investment ($)',
-            'Remaining Allocation ($)',
-            'Revenue ($)',
-            'Net Position ($)',
+            'Allocated (UGX)',
+            'Operational Spend (UGX)',
+            'Project Investment (UGX)',
+            'Remaining Allocation (UGX)',
+            'Revenue (UGX)',
+            'Net Position (UGX)',
           ];
           rows = ledgerSummary.sectorBreakdown.map((b) => [
             b.sectorName,
             b.memberCount,
-            b.allocated.toFixed(2),
-            b.actualExpenditure.toFixed(2),
-            b.projectInvestment.toFixed(2),
-            b.remainingAllocation.toFixed(2),
-            b.revenue.toFixed(2),
-            b.netPosition.toFixed(2),
+            formatUgxExport(b.allocated),
+            formatUgxExport(b.actualExpenditure),
+            formatUgxExport(b.projectInvestment),
+            formatUgxExport(b.remainingAllocation),
+            formatUgxExport(b.revenue),
+            formatUgxExport(b.netPosition),
           ]);
           break;
         }
@@ -178,10 +182,10 @@ reportsRouter.get(
             'Project Name',
             'Sector',
             'Status',
-            'Budget ($)',
-            'Investment ($)',
-            'Expenditure ($)',
-            'Revenue ($)',
+            'Budget (UGX)',
+            'Investment (UGX)',
+            'Expenditure (UGX)',
+            'Revenue (UGX)',
           ];
           rows = projectRows.map((p) => {
             const sec = sectorRows.find((s) => s.id === p.sectorId)?.name ?? '';
@@ -206,10 +210,10 @@ reportsRouter.get(
               p.name,
               sec,
               p.status,
-              Number(p.budget).toFixed(2),
-              inv.toFixed(2),
-              exp.toFixed(2),
-              rev.toFixed(2),
+              formatUgxExport(p.budget),
+              formatUgxExport(inv),
+              formatUgxExport(exp),
+              formatUgxExport(rev),
             ];
           });
           break;
@@ -223,7 +227,7 @@ reportsRouter.get(
             'Type',
             'Sector / Scope',
             'Counterparty',
-            'Amount ($)',
+            'Amount (UGX)',
             'Status',
           ];
           rows = txRows
@@ -244,7 +248,7 @@ reportsRouter.get(
                 t.txType.replace(/_/g, ' '),
                 sec,
                 t.counterparty || '-',
-                Number(t.amount).toFixed(2),
+                formatUgxExport(t.amount),
                 t.approvalStatus,
               ];
             });
@@ -257,8 +261,8 @@ reportsRouter.get(
             'Sector',
             'Unit / Batch',
             'Output Metric',
-            'Operating / Feed Cost ($)',
-            'Sales Revenue ($)',
+            'Operating / Feed Cost (UGX)',
+            'Sales Revenue (UGX)',
             'Date',
           ];
           rows = [
@@ -266,7 +270,7 @@ reportsRouter.get(
               'Agriculture',
               `${r.cropName} (${r.plotName})`,
               `${Number(r.actualYieldKg) || Number(r.expectedYieldKg)} kg (${r.stage})`,
-              Number(r.inputCost).toFixed(2),
+              formatUgxExport(r.inputCost),
               '0.00',
               r.harvestDate || r.plantingDate,
             ]),
@@ -274,23 +278,23 @@ reportsRouter.get(
               'Piggery',
               `${r.batchCode} (${r.category})`,
               `${r.headCount} head / ${r.salesCount} sold`,
-              (Number(r.feedCost) + Number(r.operatingCost)).toFixed(2),
-              Number(r.salesRevenue).toFixed(2),
+              formatUgxExport(Number(r.feedCost) + Number(r.operatingCost)),
+              formatUgxExport(r.salesRevenue),
               r.recordDate,
             ]),
             ...poultryRows.map((r) => [
               'Poultry',
               `${r.flockCode} (${r.birdType})`,
               `${r.birdCount} birds / ${r.eggsCollected} eggs`,
-              (Number(r.feedCost) + Number(r.operatingCost)).toFixed(2),
-              Number(r.salesRevenue).toFixed(2),
+              formatUgxExport(Number(r.feedCost) + Number(r.operatingCost)),
+              formatUgxExport(r.salesRevenue),
               r.recordDate,
             ]),
             ...vfRows.map((r) => [
               'Vertical Farming',
               `${r.systemName} (${r.cropVariety})`,
               `${Number(r.yieldKg)} kg (pH ${r.nutrientPh})`,
-              Number(r.operatingCost).toFixed(2),
+              formatUgxExport(r.operatingCost),
               '0.00',
               r.recordDate,
             ]),
@@ -306,13 +310,13 @@ reportsRouter.get(
             ['Total Registered Members', memberRows.length],
             ['Active Sectors', sectorRows.filter((s) => s.isActive).length],
             ['Active Projects', projectRows.filter((p) => p.status === 'active').length],
-            ['Membership Contributions ($)', ledgerSummary.membershipContributions.toFixed(2)],
-            ['External Funding ($)', ledgerSummary.externalFunding.toFixed(2)],
-            ['Donations & Grants ($)', ledgerSummary.donationsAndGrants.toFixed(2)],
-            ['Total Funds Allocated ($)', ledgerSummary.totalFundsAllocated.toFixed(2)],
-            ['Total Actual Expenditure ($)', ledgerSummary.totalActualExpenditure.toFixed(2)],
-            ['Total Revenue Generated ($)', ledgerSummary.totalRevenue.toFixed(2)],
-            ['Current Available Balance ($)', ledgerSummary.currentAvailableBalance.toFixed(2)],
+            ['Membership Contributions (UGX)', formatUgxExport(ledgerSummary.membershipContributions)],
+            ['External Funding (UGX)', formatUgxExport(ledgerSummary.externalFunding)],
+            ['Donations & Grants (UGX)', formatUgxExport(ledgerSummary.donationsAndGrants)],
+            ['Total Funds Allocated (UGX)', formatUgxExport(ledgerSummary.totalFundsAllocated)],
+            ['Total Actual Expenditure (UGX)', formatUgxExport(ledgerSummary.totalActualExpenditure)],
+            ['Total Revenue Generated (UGX)', formatUgxExport(ledgerSummary.totalRevenue)],
+            ['Current Available Balance (UGX)', formatUgxExport(ledgerSummary.currentAvailableBalance)],
           ];
           break;
         }

@@ -551,7 +551,7 @@ export function FinanceView({
                     htmlFor="tx-amount"
                     className="block text-xs font-medium text-slate-700 mb-1"
                   >
-                    Amount (USD)
+                    Amount (UGX)
                   </label>
                   <input
                     id="tx-amount"

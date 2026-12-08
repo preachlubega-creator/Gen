@@ -1,11 +1,8 @@
 export function formatCurrency(value: number | string | null | undefined): string {
   const num = Number(value) || 0;
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(num);
+  return `UGX ${new Intl.NumberFormat('en-UG', {
+    maximumFractionDigits: 0,
+  }).format(num)}`;
 }
 
 export function formatNumber(value: number | string | null | undefined): string {

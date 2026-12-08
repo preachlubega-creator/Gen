@@ -203,6 +203,10 @@ export function hasPermission(
     return true;
   }
 
+  if (access.globalRoleSlug === 'member' && !access.memberId) {
+    return false;
+  }
+
   if (access.globalPermissionKeys.includes(permissionKey)) {
     // Global admins/founders can operate across sectors
     if (access.isGlobalAdmin) {

@@ -86,7 +86,7 @@ export function MembersView({
   const [location, setLocation] = useState('Central Hub');
   const [dateJoined, setDateJoined] = useState(todayIsoDate());
   const [memberStatus, setMemberStatus] = useState('active');
-  const [contributionRequired, setContributionRequired] = useState('300');
+  const [contributionRequired, setContributionRequired] = useState('50000');
   const [notes, setNotes] = useState('');
   const [assignments, setAssignments] = useState<Record<number, number>>({});
 
@@ -524,7 +524,7 @@ export function MembersView({
                       htmlFor="pay-amount"
                       className="block text-xs font-medium text-slate-700 mb-1"
                     >
-                      Amount (USD)
+                      Amount (UGX)
                     </label>
                     <input
                       id="pay-amount"
@@ -782,7 +782,7 @@ export function MembersView({
                     htmlFor="mem-contrib"
                     className="block text-xs font-medium text-slate-700 mb-1"
                   >
-                    Required Contribution (USD)
+                    Required Contribution (UGX)
                   </label>
                   <input
                     id="mem-contrib"

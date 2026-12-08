@@ -14,6 +14,7 @@ import {
   hasPermission,
   validateTransactionInput,
 } from '../../domain/calculations.ts';
+import { formatCurrency } from '../../lib/format.ts';
 import {
   requireAuth,
   requirePermission,
@@ -238,7 +239,7 @@ financeRouter.post(
         entityType: 'financial_transaction',
         entityId: created.id,
         sectorId,
-        summary: `Recorded ${created.txType} (${created.reference}) for $${created.amount} [${created.approvalStatus}].`,
+        summary: `Recorded ${created.txType} (${created.reference}) for ${formatCurrency(created.amount)} [${created.approvalStatus}].`,
         metadata: {
           reference: created.reference,
           txType: created.txType,
@@ -317,7 +318,7 @@ financeRouter.post(
         entityType: 'financial_transaction',
         entityId: updated.id,
         sectorId: updated.sectorId,
-        summary: `${decision === 'approved' ? 'Approved' : 'Rejected'} transaction ${updated.reference} ($${updated.amount}).`,
+        summary: `${decision === 'approved' ? 'Approved' : 'Rejected'} transaction ${updated.reference} (${formatCurrency(updated.amount)}).`,
         metadata: { decision, rejectionReason },
       });
 
@@ -402,7 +403,7 @@ financeRouter.post(
         entityType: 'financial_transaction',
         entityId: original.id,
         sectorId: original.sectorId,
-        summary: `Posted immutable reversal ${reversal.reference} against ${original.reference} ($${original.amount}).`,
+        summary: `Posted immutable reversal ${reversal.reference} against ${original.reference} (${formatCurrency(original.amount)}).`,
         metadata: { reason, reversalId: reversal.id },
       });
 

@@ -594,7 +594,7 @@ export function SectorWorkspaceView({
                         <option value="harvested">Harvested</option>
                       </select>
                     </div>
-                    <Field label="Input Cost ($)" id="ag-cost" type="number" value={formState.inputCost ?? '0'} onChange={(v) => setField('inputCost', v)} />
+                    <Field label="Input Cost (UGX)" id="ag-cost" type="number" value={formState.inputCost ?? '0'} onChange={(v) => setField('inputCost', v)} />
                     <Field label="Expected Yield (kg)" id="ag-exp" type="number" value={formState.expectedYieldKg ?? '0'} onChange={(v) => setField('expectedYieldKg', v)} />
                     <Field label="Actual Yield (kg)" id="ag-act" type="number" value={formState.actualYieldKg ?? '0'} onChange={(v) => setField('actualYieldKg', v)} />
                     <Field label="Harvest Date" id="ag-hdate" type="date" value={formState.harvestDate ?? ''} onChange={(v) => setField('harvestDate', v)} />
@@ -619,9 +619,9 @@ export function SectorWorkspaceView({
                     <Field label="Head Count" id="pg-head" type="number" value={formState.headCount ?? '0'} onChange={(v) => setField('headCount', v)} />
                     <Field label="Births" id="pg-births" type="number" value={formState.birthsCount ?? '0'} onChange={(v) => setField('birthsCount', v)} />
                     <Field label="Sales Count" id="pg-sales" type="number" value={formState.salesCount ?? '0'} onChange={(v) => setField('salesCount', v)} />
-                    <Field label="Feed Cost ($)" id="pg-fcost" type="number" value={formState.feedCost ?? '0'} onChange={(v) => setField('feedCost', v)} />
-                    <Field label="Operating Cost ($)" id="pg-ocost" type="number" value={formState.operatingCost ?? '0'} onChange={(v) => setField('operatingCost', v)} />
-                    <Field label="Sales Revenue ($)" id="pg-rev" type="number" value={formState.salesRevenue ?? '0'} onChange={(v) => setField('salesRevenue', v)} />
+                    <Field label="Feed Cost (UGX)" id="pg-fcost" type="number" value={formState.feedCost ?? '0'} onChange={(v) => setField('feedCost', v)} />
+                    <Field label="Operating Cost (UGX)" id="pg-ocost" type="number" value={formState.operatingCost ?? '0'} onChange={(v) => setField('operatingCost', v)} />
+                    <Field label="Sales Revenue (UGX)" id="pg-rev" type="number" value={formState.salesRevenue ?? '0'} onChange={(v) => setField('salesRevenue', v)} />
                     <Field label="Record Date" id="pg-date" type="date" value={formState.recordDate ?? ''} onChange={(v) => setField('recordDate', v)} required />
                     <div>
                       <label htmlFor="pg-health" className="block text-xs font-medium text-slate-700 mb-1">Health Status</label>
@@ -651,8 +651,8 @@ export function SectorWorkspaceView({
                   <Field label="Mortality" id="pl-mort" type="number" value={formState.mortalityCount ?? '0'} onChange={(v) => setField('mortalityCount', v)} />
                   <Field label="Eggs Collected" id="pl-eggs" type="number" value={formState.eggsCollected ?? '0'} onChange={(v) => setField('eggsCollected', v)} />
                   <Field label="Feed Used (kg)" id="pl-fkg" type="number" value={formState.feedUsedKg ?? '0'} onChange={(v) => setField('feedUsedKg', v)} />
-                  <Field label="Feed Cost ($)" id="pl-fcost" type="number" value={formState.feedCost ?? '0'} onChange={(v) => setField('feedCost', v)} />
-                  <Field label="Sales Revenue ($)" id="pl-rev" type="number" value={formState.salesRevenue ?? '0'} onChange={(v) => setField('salesRevenue', v)} />
+                  <Field label="Feed Cost (UGX)" id="pl-fcost" type="number" value={formState.feedCost ?? '0'} onChange={(v) => setField('feedCost', v)} />
+                  <Field label="Sales Revenue (UGX)" id="pl-rev" type="number" value={formState.salesRevenue ?? '0'} onChange={(v) => setField('salesRevenue', v)} />
                   <Field label="Record Date" id="pl-date" type="date" value={formState.recordDate ?? ''} onChange={(v) => setField('recordDate', v)} required />
                 </div>
               )}
@@ -668,7 +668,7 @@ export function SectorWorkspaceView({
                       <Field label="Cycle Number" id="vf-cyc" type="number" value={formState.cycleNumber ?? '1'} onChange={(v) => setField('cycleNumber', v)} />
                       <Field label="Nutrient pH" id="vf-ph" type="number" step="0.1" value={formState.nutrientPh ?? '6.0'} onChange={(v) => setField('nutrientPh', v)} />
                       <Field label="EC Level (mS/cm)" id="vf-ec" type="number" step="0.1" value={formState.ecLevel ?? '1.8'} onChange={(v) => setField('ecLevel', v)} />
-                      <Field label="Operating Cost ($)" id="vf-cost" type="number" value={formState.operatingCost ?? '0'} onChange={(v) => setField('operatingCost', v)} />
+                      <Field label="Operating Cost (UGX)" id="vf-cost" type="number" value={formState.operatingCost ?? '0'} onChange={(v) => setField('operatingCost', v)} />
                       <Field label="Yield (kg)" id="vf-yield" type="number" value={formState.yieldKg ?? '0'} onChange={(v) => setField('yieldKg', v)} />
                       <Field label="Record Date" id="vf-date" type="date" value={formState.recordDate ?? ''} onChange={(v) => setField('recordDate', v)} required />
                     </div>

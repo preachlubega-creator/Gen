@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import { asc, desc, eq } from 'drizzle-orm';
 import { db } from '../../db/index.ts';
@@ -11,7 +12,9 @@ import {
   users,
 } from '../../db/schema.ts';
 import { computeMemberPaymentSummary } from '../../domain/calculations.ts';
+import { ACADEMY_PROGRAMS } from '../../domain/publicPrograms.ts';
 import type { MemberDto } from '../../domain/types.ts';
+import { formatCurrency } from '../../lib/format.ts';
 import {
   requireAuth,
   requirePermission,
@@ -115,6 +118,137 @@ async function hydrateMembers(targetMemberId?: number): Promise<MemberDto[]> {
     };
   });
 }
+
+membersRouter.get('/me', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const memberId = req.access?.memberId;
+    if (!memberId) {
+      res.json({ member: null });
+      return;
+    }
+
+    const [member] = await hydrateMembers(memberId);
+    res.json({ member: member ?? null });
+  } catch (error) {
+    console.error('Failed to load current member profile:', error);
+    res.status(500).json({ error: 'Unable to load your member profile.' });
+  }
+});
+
+membersRouter.post('/join', requireAuth, async (req: AuthRequest, res) => {
+  const body = req.body ?? {};
+  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const location = typeof body.location === 'string' ? body.location.trim() : '';
+  const programSlug =
+    typeof body.programSlug === 'string' ? body.programSlug : '';
+  const program = ACADEMY_PROGRAMS.find((item) => item.slug === programSlug);
+  const access = req.access!;
+
+  if (access.isGlobalAdmin) {
+    res.status(403).json({ error: 'Administrator accounts cannot self-enroll as members.' });
+    return;
+  }
+  if (!program) {
+    res.status(400).json({ error: 'Choose a valid Academy project.' });
+    return;
+  }
+  if (fullName.length < 2 || phone.length < 5 || !access.email.includes('@')) {
+    res.status(400).json({
+      error: 'A valid account email, full name, and phone number are required.',
+    });
+    return;
+  }
+
+  try {
+    await ensureSeeded();
+    const [existingByUser] = await db
+      .select()
+      .from(members)
+      .where(eq(members.userId, access.userId))
+      .limit(1);
+    if (existingByUser) {
+      const [member] = await hydrateMembers(existingByUser.id);
+      res.json({ member });
+      return;
+    }
+
+    const [existingByEmail] = await db
+      .select()
+      .from(members)
+      .where(eq(members.email, access.email))
+      .limit(1);
+    if (existingByEmail) {
+      res.status(409).json({
+        error:
+          'A member profile already uses this email. Sign in with the account linked to that profile.',
+      });
+      return;
+    }
+
+    const [sector] = await db
+      .select()
+      .from(sectors)
+      .where(eq(sectors.slug, program.slug))
+      .limit(1);
+    const [memberRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.slug, 'member'))
+      .limit(1);
+    if (!sector || !memberRole) {
+      throw new Error('Academy sector or member role is not configured.');
+    }
+
+    const created = await db.transaction(async (tx) => {
+      const [member] = await tx
+        .insert(members)
+        .values({
+          userId: access.userId,
+          memberCode: `GZA-${randomUUID().slice(0, 8).toUpperCase()}`,
+          fullName,
+          email: access.email,
+          phone,
+          location: location || 'Not provided',
+          dateJoined: new Date().toISOString().slice(0, 10),
+          status: 'active',
+          contributionRequired: program.fee.toFixed(2),
+          notes: `Academy project interest: ${program.projectName}. Payment pending manual verification.`,
+        })
+        .returning();
+
+      await tx.insert(memberSectorRoles).values({
+        memberId: member.id,
+        sectorId: sector.id,
+        roleId: memberRole.id,
+        isPrimary: true,
+      });
+      return member;
+    });
+
+    await recordAuditLog({
+      actorUserId: access.userId,
+      actorEmail: access.email,
+      actorRole: access.globalRoleSlug,
+      action: 'MEMBER_SELF_ENROLLED',
+      entityType: 'member',
+      entityId: created.id,
+      sectorId: sector.id,
+      summary: `${fullName} joined the ${program.sectorName} Academy pathway.`,
+      metadata: {
+        programSlug: program.slug,
+        contributionRequired: program.fee,
+        paymentStatus: 'pending',
+      },
+    });
+
+    const [member] = await hydrateMembers(created.id);
+    res.status(201).json({ member });
+  } catch (error) {
+    console.error('Failed to enroll Academy member:', error);
+    res.status(500).json({ error: 'Unable to complete Academy registration.' });
+  }
+});
 
 membersRouter.get(
   '/',
@@ -522,7 +656,7 @@ membersRouter.post(
         action: 'MEMBER_PAYMENT_RECORDED',
         entityType: 'member_payment',
         entityId: reference,
-        summary: `Recorded $${amount.toFixed(2)} contribution payment for ${member.fullName} (${reference}).`,
+        summary: `Recorded ${formatCurrency(amount)} contribution payment for ${member.fullName} (${reference}).`,
         metadata: { memberId, amount, paymentMethod, reference },
       });
 

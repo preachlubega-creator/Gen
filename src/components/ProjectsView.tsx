@@ -364,7 +364,7 @@ export function ProjectsView({
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label htmlFor="prj-budget" className="block text-xs font-medium text-slate-700 mb-1">
-                    Budget ($)
+                    Budget (UGX)
                   </label>
                   <input
                     id="prj-budget"

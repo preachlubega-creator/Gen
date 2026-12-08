@@ -53,23 +53,25 @@ export function Sidebar({
   };
 
   const navBtnClass = (selected: boolean) =>
-    `w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
+    `w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all whitespace-nowrap ${
       selected
-        ? 'bg-emerald-700 text-white'
-        : 'text-slate-300 hover:bg-slate-800/80 hover:text-white'
+        ? 'bg-sidebar-primary text-sidebar-primary-foreground shadow-[0_8px_24px_rgba(201,239,99,0.12)]'
+        : 'text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground'
     }`;
 
   const content = (
-    <div className="flex h-full w-64 flex-col bg-slate-900 text-slate-100 border-r border-slate-800">
-      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-800">
+    <div className="flex h-full w-[256px] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <div className="flex items-center justify-between border-b border-sidebar-border px-5 py-5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Sprout className="h-5 w-5 text-emerald-400 shrink-0" />
-            <span className="font-display text-base font-bold tracking-tight text-white truncate">
+            <span className="grid h-8 w-8 place-items-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
+              <Sprout className="h-4 w-4 shrink-0" />
+            </span>
+            <span className="truncate font-display text-sm font-bold tracking-tight">
               Gen Z AgriRise
             </span>
           </div>
-          <p className="mt-0.5 text-xs text-slate-400 truncate">
+          <p className="mt-1 truncate pl-10 text-[11px] font-medium text-sidebar-foreground/55">
             Internal Operations Hub
           </p>
         </div>
@@ -77,7 +79,7 @@ export function Sidebar({
           type="button"
           onClick={onCloseMobile}
           aria-label="Close navigation menu"
-          className="lg:hidden p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-slate-800"
+          className="rounded-md p-1.5 text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground"
         >
           <X className="h-4 w-4" />
         </button>
@@ -88,7 +90,7 @@ export function Sidebar({
         aria-label="Workspace navigation"
       >
         <div>
-          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/45">
             Organisation
           </p>
           <ul className="space-y-1">
@@ -147,7 +149,7 @@ export function Sidebar({
                     <span>Finance Ledger</span>
                   </span>
                   {pendingApprovalsCount > 0 && (
-                    <span className="font-mono tabular-nums text-xs text-amber-400">
+                    <span className="grid min-w-5 place-items-center rounded-full bg-[#f0bd69] px-1.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#30230f]">
                       {pendingApprovalsCount}
                     </span>
                   )}
@@ -194,7 +196,7 @@ export function Sidebar({
         </div>
 
         <div>
-          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/45">
             Sectors
           </p>
           <ul className="space-y-1">
@@ -211,7 +213,7 @@ export function Sidebar({
                   )}
                 >
                   <span className="flex items-center gap-2.5 truncate">
-                    <Layers className="h-4 w-4 shrink-0 text-slate-400" />
+                    <Layers className="h-4 w-4 shrink-0 text-sidebar-foreground/55" />
                     <span className="truncate">{sector.name}</span>
                   </span>
                 </button>
@@ -221,7 +223,7 @@ export function Sidebar({
         </div>
 
         <div>
-          <p className="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-400">
+          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/45">
             Governance
           </p>
           <ul className="space-y-1">
@@ -244,13 +246,13 @@ export function Sidebar({
         </div>
       </nav>
 
-      <div className="border-t border-slate-800 px-4 py-3.5">
+      <div className="border-t border-sidebar-border px-4 py-3.5">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-sm font-medium text-white truncate">
+            <p className="truncate text-sm font-bold text-sidebar-foreground">
               {access.displayName}
             </p>
-            <p className="text-xs text-slate-400 truncate">
+            <p className="truncate text-xs text-sidebar-foreground/55">
               {formatRoleLabel(access.globalRoleSlug)}
             </p>
           </div>
@@ -259,7 +261,7 @@ export function Sidebar({
             onClick={onSignOut}
             aria-label="Sign out"
             title="Sign out"
-            className="p-2 rounded-md text-slate-400 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
+            className="shrink-0 rounded-lg p-2 text-sidebar-foreground/55 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground"
           >
             <LogOut className="h-4 w-4" />
           </button>
@@ -276,7 +278,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-slate-950/60"
+            className="fixed inset-0 bg-black/55 backdrop-blur-sm"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

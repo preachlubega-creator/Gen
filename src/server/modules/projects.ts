@@ -10,6 +10,7 @@ import {
   users,
 } from '../../db/schema.ts';
 import { hasPermission } from '../../domain/calculations.ts';
+import { formatCurrency } from '../../lib/format.ts';
 import {
   requireAuth,
   requirePermission,
@@ -245,7 +246,7 @@ projectsRouter.post(
         entityType: 'project',
         entityId: created.id,
         sectorId,
-        summary: `Created project ${created.name} (${created.code}) with budget $${created.budget}.`,
+        summary: `Created project ${created.name} (${created.code}) with budget ${formatCurrency(created.budget)}.`,
       });
 
       const list = await hydrateProjects();
