@@ -47,47 +47,91 @@
 :root {
   --lime: #c9ef63;
   --lime-strong: #a9cf43;
-  --ink: #17231b;
-  --muted: #edf1e9;
-  --line: #dfe6dc;
+  --ink: #f5f8f2;
+  --muted: #9ab3a0;
+  --line: #334730;
   --surface: #ffffff;
-  --background: #f3f5ef;
-  --foreground: #17231b;
-  --card: #ffffff;
-  --card-foreground: #17231b;
-  --popover: #ffffff;
-  --popover-foreground: #17231b;
-  --primary: #204534;
+  --background: #08120b;
+  --foreground: #d8f778;
+  --card: #112317;
+  --card-foreground: #e8eee8;
+  --popover: #112317;
+  --popover-foreground: #e8eee8;
+  --primary: #234c34;
   --primary-foreground: #ffffff;
-  --secondary: #e5eee4;
-  --secondary-foreground: #274332;
-  --muted-foreground: #68756c;
-  --accent: #e7f2d3;
-  --accent-foreground: #263d2d;
+  --secondary: #1b3a27;
+  --secondary-foreground: #ffffff;
+  --muted-foreground: #7e9985;
+  --accent: #1b3a27;
+  --accent-foreground: #ffffff;
   --destructive: #b94a3b;
-  --border: #dfe6dc;
-  --input: #d4ddd4;
-  --ring: #88a943;
+  --border: #334730;
+  --input: #334730;
+  --ring: #c9ef63;
   --chart-1: #b6df5c;
   --chart-2: #4c8062;
   --chart-3: #dda34e;
   --chart-4: #748ac4;
   --chart-5: #c97864;
-  --radius: 0.625rem;
-  --sidebar: #17221c;
+  --radius: 0.75rem;
+  --glass-bg: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --sidebar: #08120b;
   --sidebar-foreground: #e8eee8;
   --sidebar-primary: #c9ef63;
   --sidebar-primary-foreground: #1b2b20;
   --sidebar-accent: #26342b;
   --sidebar-accent-foreground: #f5f8f2;
-  --sidebar-border: #2b3930;
+  --sidebar-border: #334730;
   --sidebar-ring: #c9ef63;
 }
 
+.dark {
+  --lime: #c9ef63;
+  --lime-strong: #a9cf43;
+  --ink: #f5f8f2;
+  --muted: #9ab3a0;
+  --line: #334730;
+  --surface: #ffffff;
+  --background: #08120b;
+  --foreground: #d8f778;
+  --card: #112317;
+  --card-foreground: #e8eee8;
+  --popover: #112317;
+  --popover-foreground: #e8eee8;
+  --primary: #234c34;
+  --primary-foreground: #ffffff;
+  --secondary: #1b3a27;
+  --secondary-foreground: #ffffff;
+  --muted-foreground: #7e9985;
+  --accent: #1b3a27;
+  --accent-foreground: #ffffff;
+  --destructive: #b94a3b;
+  --border: #334730;
+  --input: #334730;
+  --ring: #c9ef63;
+}
+
 .app-topbar {
-  background: rgba(243, 245, 239, 0.88);
-  border-bottom: 1px solid rgba(210, 220, 209, 0.78);
+  background: rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.glass {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.rounded-glass {
+  border-radius: 1.5rem;
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .app-shell button {

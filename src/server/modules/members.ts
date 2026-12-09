@@ -250,6 +250,107 @@ membersRouter.post('/join', requireAuth, async (req: AuthRequest, res) => {
   }
 });
 
+// Anonymous Academy enrollment - no auth required, goes directly to admin review
+membersRouter.post('/enroll', async (req, res) => {
+  const body = req.body ?? {};
+  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const location = typeof body.location === 'string' ? body.location.trim() : '';
+  const programSlug = typeof body.programSlug === 'string' ? body.programSlug : '';
+  const program = ACADEMY_PROGRAMS.find((item) => item.slug === programSlug);
+
+  if (!program) {
+    res.status(400).json({ error: 'Choose a valid Academy project.' });
+    return;
+  }
+  if (fullName.length < 2 || phone.length < 5 || !email.includes('@')) {
+    res.status(400).json({
+      error: 'A valid email, full name, and phone number are required.',
+    });
+    return;
+  }
+
+  try {
+    await ensureSeeded();
+
+    const [existingByEmail] = await db
+      .select()
+      .from(members)
+      .where(eq(members.email, email))
+      .limit(1);
+    if (existingByEmail) {
+      res.status(409).json({
+        error: 'A member profile already uses this email. Contact admin to update.',
+      });
+      return;
+    }
+
+    const [sector] = await db
+      .select()
+      .from(sectors)
+      .where(eq(sectors.slug, program.slug))
+      .limit(1);
+    const [memberRole] = await db
+      .select()
+      .from(roles)
+      .where(eq(roles.slug, 'member'))
+      .limit(1);
+    if (!sector || !memberRole) {
+      throw new Error('Academy sector or member role is not configured.');
+    }
+
+    const created = await db.transaction(async (tx) => {
+      const [member] = await tx
+        .insert(members)
+        .values({
+          userId: null, // Anonymous enrollment - no linked user account
+          memberCode: `GZA-${randomUUID().slice(0, 8).toUpperCase()}`,
+          fullName,
+          email,
+          phone,
+          location: location || 'Not provided',
+          dateJoined: new Date().toISOString().slice(0, 10),
+          status: 'pending_review', // Admin will review and activate
+          contributionRequired: program.fee.toFixed(2),
+          notes: `Academy project interest: ${program.projectName}. Awaiting admin review and activation.`,
+        })
+        .returning();
+
+      await tx.insert(memberSectorRoles).values({
+        memberId: member.id,
+        sectorId: sector.id,
+        roleId: memberRole.id,
+        isPrimary: true,
+      });
+      return member;
+    });
+
+    await recordAuditLog({
+      actorUserId: null,
+      actorEmail: email,
+      actorRole: 'anonymous',
+      action: 'MEMBER_ANONYMOUS_ENROLLED',
+      entityType: 'member',
+      entityId: created.id,
+      sectorId: sector.id,
+      summary: `${fullName} enrolled in the ${program.sectorName} Academy pathway (pending review).`,
+      metadata: {
+        programSlug: program.slug,
+        contributionRequired: program.fee,
+        paymentStatus: 'pending',
+        enrollmentType: 'anonymous',
+      },
+    });
+
+    const [member] = await hydrateMembers(created.id);
+    res.status(201).json({ member });
+  } catch (error) {
+    console.error('Failed to enroll Academy member anonymously:', error);
+    res.status(500).json({ error: 'Unable to complete Academy registration.' });
+  }
+});
+
 membersRouter.get(
   '/',
   requireAuth,

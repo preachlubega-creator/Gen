@@ -330,30 +330,27 @@ export default function App() {
 
   const handleAcademyEnroll = async (input: {
     fullName: string;
+    email: string;
     phone: string;
     location: string;
     programSlug: SectorSlug;
   }) => {
     setEnrollmentError(null);
-    if (previewMode) {
-      setEnrollmentError(
-        'Member registration is disabled in the administrator preview. Use a configured Firebase account to create a member.'
-      );
-      return;
-    }
-
     setEnrolling(true);
     try {
-      const result = await apiFetch<{ member: MemberDto }>('/api/members/join', getToken, {
+      const response = await fetch('/api/members/enroll', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(input),
       });
-      setSelfMember(result.member);
-      navigate('/dashboard');
-      await loadWorkspaceData();
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Unable to join the academy.');
+      }
+      navigate('/academy'); // Success - maybe redirect to a thank you or just academy
     } catch (error: unknown) {
       setEnrollmentError(
-        error instanceof Error ? error.message : 'Unable to create your member account.'
+        error instanceof Error ? error.message : 'Unable to join the academy.'
       );
     } finally {
       setEnrolling(false);
