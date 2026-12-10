@@ -103,3 +103,187 @@ export const MOBILE_MONEY_DETAILS = {
   phoneNumber: '+256 770 000 000',
 };
 
+export interface ProjectAnalysis {
+  tagline: string;
+  overview: string;
+  specs: Array<{ label: string; value: string }>;
+  capabilities: string[];
+  advantages: Array<{ title: string; detail: string }>;
+}
+
+export const PROJECT_ANALYSIS: Record<SectorSlug, ProjectAnalysis> = {
+  poultry: {
+    tagline: 'High-density climate-controlled layer infrastructure with integrated feed-cost buffering.',
+    overview:
+      'The Poultry Department operates modern tunnel-ventilated layer facilities designed to break the cycles of erratic egg pricing and unstable feed costs that push young commercial producers out of business. Every flock is supported by strict zone biosecurity, automated feeding and watering, and direct offtake routes into regional institutions and supermarkets.',
+    specs: [
+      { label: 'Flock Specification', value: '1,500 ISA / Bovans Brown commercial layers' },
+      { label: 'Housing Standard', value: 'Tunnel-ventilated, climate-monitored housing' },
+      { label: 'Feed & Water Line', value: 'Automated chain feeders & nipple drinkers' },
+      { label: 'Lay Rate Range', value: '85% – 90% peak (1,200 – 1,350 eggs / day)' },
+      { label: 'Cold Storage Buffer', value: 'On-site 4°C room, 3-day buffer capacity' },
+      { label: 'Flock Health Baseline', value: '<3% mortality target, full vet vaccination cycle' },
+      { label: 'Biosecurity Protocol', value: 'Strict 2-tier footbath, visitor sign-in, PPE zones' },
+    ],
+    capabilities: [
+      'Automated daily egg collection, grading, and weight-based tray packaging',
+      'Continuous humidity, temperature, and ammonia monitoring to protect laying persistence',
+      'On-site feed-mixing ration protocol yielding an estimated 15% feed-cost buffer',
+      'Rigorous daily health scoring with standardized vaccination & deworming calendars',
+      'End-to-end batch traceability from day-old chick arrival to supermarket drop-off',
+    ],
+    advantages: [
+      {
+        title: 'Guaranteed Institutional Offtake',
+        detail:
+          'Long-term supply agreements with regional schools, hotels, and retail groceries stabilize wholesale unit economics.',
+      },
+      {
+        title: 'Shielded Feed Margin',
+        detail:
+          'In-house ration formulation buffers against volatile raw-grain market swings that undermine conventional smallholders.',
+      },
+      {
+        title: 'Youth Enterprise Incubator',
+        detail:
+          '45 youth apprentices per cycle gain hands-on operational leadership across flock health, inventory, and accounting.',
+      },
+      {
+        title: 'Daily Cash Generation',
+        detail:
+          'Reliable day-by-day cash flow provides non-dilutive working capital across all other cooperative production blocks.',
+      },
+    ],
+  },
+  agriculture: {
+    tagline: 'Precision solar-powered drip horticulture enabling year-round high-value off-season harvests.',
+    overview:
+      'By replacing rain-dependent cultivation with precision solar drip irrigation, the Horticulture Department secures continuous crop production regardless of dry seasons. Water and water-soluble nutrients are delivered directly to plant root zones, multiplying yield densities while conserving regional water tables.',
+    specs: [
+      { label: 'Acreage Under Drip', value: '12 hectares divided across 6 managed block fields' },
+      { label: 'Pumping Infrastructure', value: '5.5 kW solar DC submersible pump array w/ hybrid backup' },
+      { label: 'Distribution Technology', value: 'Pressure-compensating emitter driplines (90-95% uniformity)' },
+      { label: 'Water Conservation', value: '~60% water reduction relative to furrow irrigation' },
+      { label: 'Target Crops', value: 'Determinate tomatoes, sweet peppers, red bulb onions, kale' },
+      { label: 'Rotation Cycle', value: '4 staggered 90-day cultivation cycles annually' },
+      { label: 'Fertigation System', value: 'Dual Venturi injectors for targeted liquid feed delivery' },
+    ],
+    capabilities: [
+      'Zoned solenoid scheduling matching soil moisture sensors across topographies',
+      'Rapid maintenance workflows for sand-media filtration and dripline acid flushing',
+      'Integrated Pest Management (IPM) deploying scouting grids and bio-pesticides',
+      'Greenhouse seedling nursery producing hardened, disease-free field transplants',
+      'Post-harvest cold handling preserving field freshness and extending shelf life',
+    ],
+    advantages: [
+      {
+        title: 'Off-Season Premium Pricing',
+        detail:
+          'Solar pumping sustains peak vegetable supply during drought periods when market prices routinely spike 2x to 3x.',
+      },
+      {
+        title: 'Climate-Shock Resilience',
+        detail:
+          'Eliminates vulnerability to unpredictable rains, ensuring reliable delivery commitments to urban wholesale buyers.',
+      },
+      {
+        title: 'Applied Agronomic Learning',
+        detail:
+          'Trainees master soil chemistry, drip hydraulic design, fertigation calculation, and disease diagnostics in active field blocks.',
+      },
+      {
+        title: 'High Land Efficiency',
+        detail:
+          'Intensive multi-cropping delivers triple the annual output of conventional rain-fed acreages on identical land area.',
+      },
+    ],
+  },
+  piggery: {
+    tagline: 'Circular-economy swine husbandry coupling high-growth genetics with on-farm biogas energy.',
+    overview:
+      'The Piggery Division integrates modern swine breeding and fattening with an anaerobic biodigester system. Waste is automatically flushed from slatted pens into digestion chambers, generating clean methane gas for farm electricity and nutrient-dense organic fertilizer for field crops.',
+    specs: [
+      { label: 'Breeding Herd Baseline', value: '120 active sows (Camborough / Large White crosses)' },
+      { label: 'Housing Engineering', value: 'Slatted concrete pens with separate creep heating zones' },
+      { label: 'Waste Channel', value: 'Gravity-fed sub-floor slurry channels into digester sump' },
+      { label: 'Biodigester Volume', value: '100 m³ continuous-flow fixed-dome digestion unit' },
+      { label: 'Daily Biogas Yield', value: '~45 m³ clean methane gas output per 24-hour cycle' },
+      { label: 'Electricity Generation', value: 'Dedicated 10 kVA biogas-fueled generator for pumps & lights' },
+      { label: 'Bio-Fertilizer Production', value: 'Digested bio-slurry bagged for horticulture soil enrichment' },
+    ],
+    capabilities: [
+      'Artificial insemination protocol maintaining genetic vigor and lean meat ratios',
+      'Controlled creep feeding, iron supplementation, and warmth regulation for piglets',
+      'Sub-floor hydraulic flushing eliminating manual manure handling and odor drift',
+      'Continuous digester pressure monitoring with biological scrubber for H2S removal',
+      'Precise sow-card indexing tracking litter sizes, weaning weights, and parity cycles',
+    ],
+    advantages: [
+      {
+        title: 'Energy Self-Sufficiency',
+        detail:
+          'Captured methane powers poultry brooder heat and farm irrigation pumping, displacing grid bills and diesel purchases.',
+      },
+      {
+        title: 'Closed Organic Loop',
+        detail:
+          'Mineralized bio-slurry directly fertilizes the 12-hectare horticulture plots, avoiding expensive synthetic chemical inputs.',
+      },
+      {
+        title: 'High-Margin Weaner Sales',
+        detail:
+          'Quality breeding lines command premium prices from emerging smallholders seeking high-performance piglets.',
+      },
+      {
+        title: 'Carbon-Offset Potential',
+        detail:
+          'Diverting manure into closed methane digestion offsets roughly 18 tons of carbon dioxide equivalents per operational year.',
+      },
+    ],
+  },
+  vertical_farming: {
+    tagline: 'Controlled-environment NFT hydroponics maximizing nutrient efficiency in ultra-dense urban pods.',
+    overview:
+      'The Vertical Farming Pod represents the apex of modern space and resource efficiency. Operating closed-loop Nutrient Film Technique (NFT) gullies arranged in vertical tiers, the system produces crisp, zero-pesticide gourmet greens and culinary herbs at ten times the yield density of open fields.',
+    specs: [
+      { label: 'Footprint & Tiering', value: '320 m² enclosed pod with 6 vertical production tiers' },
+      { label: 'Hydroponic System', value: 'Food-grade closed-recirculation NFT gullies' },
+      { label: 'Water Conservation', value: '~92% water recovery compared to traditional open plots' },
+      { label: 'Nutrient Management', value: 'Automated digital EC and pH dosing controllers' },
+      { label: 'Seed-to-Harvest Cycle', value: '21 to 28 days for butterhead lettuce, mint, and basil' },
+      { label: 'Pesticide Application', value: '100% zero chemical pesticides or soil-borne fungicides' },
+      { label: 'Supplemental Spectrum', value: 'High-efficiency horticulture LED strips for cloudy cycles' },
+    ],
+    capabilities: [
+      'Continuous recirculation monitoring with automatic electrical conductivity correction',
+      'Rapid seedling germinating chamber with high-humidity microclimate regulation',
+      'Staggered gully seeding schedule delivering predictable weekly harvests without gaps',
+      'Zero-soil sanitation allowing direct food-grade packaging within minutes of cutting',
+      'Urban distribution model tailored for direct supply to restaurants and salad bars',
+    ],
+    advantages: [
+      {
+        title: '10x Spatial Efficiency',
+        detail:
+          'Vertical stacking allows maximum commercial food production on small peri-urban footprints near consumption centers.',
+      },
+      {
+        title: 'Pesticide-Free Premium',
+        detail:
+          'Clean, soil-less harvest attracts health-conscious urban consumers and high-end restaurant culinary partnerships.',
+      },
+      {
+        title: 'Weather-Proof Harvests',
+        detail:
+          'Protected microclimates shield leafy greens from scorching heat waves, torrential rains, and soil pathogens.',
+      },
+      {
+        title: 'Accelerated Youth Learning',
+        detail:
+          'A rapid 28-day crop cycle gives youth trainees four times as many complete crop seasons per year to build expertise.',
+      },
+    ],
+  },
+};
+
+

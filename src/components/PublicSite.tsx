@@ -1,12 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowDownRight,
   ArrowRight,
   BookOpen,
   Check,
   ChevronDown,
   CircleDollarSign,
-  Heart,
   Leaf,
   Menu,
   Sprout,
@@ -15,7 +13,7 @@ import {
 import { MotionConfig, motion } from 'motion/react';
 import heroImage from '../assets/images/agririse_portal_hero_1795477085816.jpg';
 import type { SectorSlug } from '../domain/types.ts';
-import { ACADEMY_PROGRAMS, MOBILE_MONEY_DETAILS } from '../domain/publicPrograms.ts';
+import { ACADEMY_PROGRAMS, MOBILE_MONEY_DETAILS, PROJECT_ANALYSIS } from '../domain/publicPrograms.ts';
 import { formatCurrency } from '../lib/format.ts';
 
 export type PublicPage = 'home' | 'donate' | 'academy' | 'join' | 'signin';
@@ -88,7 +86,7 @@ function SiteHeader({
   return (
     <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
       <div className="mx-auto max-w-[1440px]">
-        <div className="flex items-center justify-between gap-5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl lg:px-6 glass rounded-glass">
+        <div className="flex items-center justify-between gap-5 rounded-full border border-white/10 bg-[#08120b]/80 px-4 py-2.5 text-white shadow-[0_16px_40px_rgba(0,0,0,0.3)] backdrop-blur-xl lg:px-6 glass rounded-glass">
           <a
             href="/"
             onClick={(event) => {
@@ -236,9 +234,9 @@ function ProgramCards({
       {ACADEMY_PROGRAMS.map((program, index) => (
         <article
           key={program.slug}
-          className="group flex min-h-[260px] flex-col rounded-2xl border border-[#dfe6dc] bg-white p-5 shadow-[0_8px_28px_rgba(27,45,33,0.045)] transition-all hover:-translate-y-1 hover:shadow-[0_16px_38px_rgba(27,45,33,0.09)]"
+          className="group flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/5 shadow-[0_16px_40px_rgba(0,0,0,0.3)] transition-all hover:-translate-y-1 hover:shadow-[0_24px_48px_rgba(0,0,0,0.4)] glass rounded-glass"
         >
-          <span className="grid size-11 place-items-center rounded-2xl bg-[#e9f2df] text-[#315d3d]">
+          <span className="grid size-11 place-items-center rounded-2xl bg-white/10 text-[#c9ef63] backdrop-blur">
             {index === 0 ? (
               <Leaf className="size-5" />
             ) : index === 1 ? (
@@ -249,29 +247,29 @@ function ProgramCards({
               <BookOpen className="size-5" />
             )}
           </span>
-          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#78907c]">
+          <p className="mt-5 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/60">
             {program.sectorName}
           </p>
-          <h3 className="mt-1 font-display text-lg font-bold leading-snug text-[#1b2c20]">
+          <h3 className="mt-1 font-display text-lg font-bold leading-snug text-white">
             {program.projectName}
           </h3>
-          <p className="mt-2 flex-1 text-sm leading-6 text-[#68756c]">
+          <p className="mt-2 flex-1 text-sm leading-6 text-white/60">
             {program.description}
           </p>
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#edf0e9] pt-4">
+          <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
             {showFees ? (
-              <span className="text-sm font-extrabold text-[#254a33]">
+              <span className="text-sm font-extrabold text-[#c9ef63]">
                 {formatCurrency(program.fee)}
               </span>
             ) : (
-              <span className="text-xs font-semibold text-[#7a887c]">
+              <span className="text-xs font-semibold text-white/50">
                 Hands-on learning
               </span>
             )}
             <button
               type="button"
               onClick={() => onJoin(program.slug)}
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#28583b] transition-colors hover:text-[#668b24]"
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#c9ef63] transition-colors hover:text-[#d8f778]"
             >
               Explore <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
             </button>
@@ -283,15 +281,23 @@ function ProgramCards({
 }
 
 function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
+  const statBand = [
+    { label: 'Active Sectors', value: '4', detail: 'Poultry · Agriculture · Piggery · Vertical Farming' },
+    { label: 'Youth Trainees', value: '180+', detail: 'Across all academy pathways' },
+    { label: 'Daily Egg Output', value: '1,300+', detail: 'From climate-controlled layer houses' },
+    { label: 'Vertical Density', value: '40×', detail: 'More yield per sqm vs open field' },
+  ];
+
   return (
     <>
-      <section className="relative min-h-[570px] overflow-hidden bg-[#172f23] text-white lg:min-h-[650px]">
+      {/* Hero */}
+      <section className="relative min-h-[570px] overflow-hidden lg:min-h-[650px]">
         <img
           src={heroImage}
           alt="Young agricultural learners working together in a growing space"
           className="absolute inset-0 size-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#10281f]/95 via-[#10281f]/75 to-[#10281f]/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#08120b]/95 via-[#08120b]/80 to-[#08120b]/40" />
         <div className="relative mx-auto flex min-h-[570px] max-w-[1280px] items-center px-5 py-16 lg:min-h-[650px] lg:px-10">
           <div className="max-w-2xl">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.16em] text-[#d5ef9e] backdrop-blur">
@@ -299,7 +305,11 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
               Building Uganda’s agricultural future
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
-              Building Uganda’s Next Generation of Commercial Agriculture.
+              Building Uganda's Next Generation of{' '}
+              <span className="bg-gradient-to-r from-[#d8f778] via-[#b6e06a] to-[#8fd07c] bg-clip-text text-transparent">
+                Commercial Agriculture
+              </span>
+              .
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
               GenZ AgriRise Cooperative equips youth with modern agricultural infrastructure,
@@ -307,8 +317,8 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
               milestone-driven capital deployment.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ActionLink to="/donate" onNavigate={onNavigate}>
-                Support Projects <ArrowRight className="size-4" />
+              <ActionLink to="/#projects" onNavigate={onNavigate}>
+                Explore the Projects <ArrowRight className="size-4" />
               </ActionLink>
               <ActionLink to="/join" onNavigate={onNavigate} secondary>
                 Join Academy <Users className="size-4" />
@@ -318,6 +328,22 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
         </div>
       </section>
 
+      {/* Stat Band */}
+      <section className="bg-[#0b1a12] px-5 py-12 lg:px-10 lg:py-16" aria-label="Key metrics">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-2 gap-6 lg:grid-cols-4">
+          {statBand.map((stat, i) => (
+            <article key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5 glass rounded-glass">
+              <p className="font-display text-3xl font-extrabold text-[#d8f778] sm:text-4xl lg:text-5xl tabular-nums">
+                {stat.value}
+              </p>
+              <p className="mt-1 font-medium text-white">{stat.label}</p>
+              <p className="mt-0.5 text-xs text-white/50">{stat.detail}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Projects Grid */}
       <section id="projects" className="scroll-mt-24 px-5 py-20 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1280px]">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -376,14 +402,14 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
                   </p>
                   <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
                     <span className="text-xs font-semibold text-white/50">
-                      Support target: {formatCurrency(program.fundingTarget)}
+                      {program.impactMetrics[0]?.label}: {program.impactMetrics[0]?.value}
                     </span>
                     <button
                       type="button"
-                      onClick={() => onNavigate(`/donate?sector=${program.slug}`)}
+                      onClick={() => onNavigate(`/#${program.slug}`)}
                       className="inline-flex items-center gap-1 text-xs font-extrabold text-[#c9ef63] transition-colors hover:text-[#d8f778]"
                     >
-                      Support Project <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+                      Full breakdown <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                     </button>
                   </div>
                 </div>
@@ -393,57 +419,117 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
         </div>
       </section>
 
-      <section id="poultry" className="scroll-mt-24 px-5 py-20 lg:px-10 lg:py-28">
-        <div className="mx-auto max-w-[1280px]">
-          <div className="mb-10 text-center">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7e9985]">
-              SECTOR SPOTLIGHT
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-[#d8f778] sm:text-5xl">
-              {ACADEMY_PROGRAMS[0].projectName}
-            </h2>
-            <p className="mt-4 max-w-2xl mx-auto text-base leading-7 text-white/60">
-              {ACADEMY_PROGRAMS[0].description}
-            </p>
-          </div>
-          <div className="relative overflow-hidden rounded-[28px]">
-            <video
-              className="w-full h-[400px] sm:h-[500px] object-cover"
-              src={ACADEMY_PROGRAMS[0].videoUrl}
-              poster={ACADEMY_PROGRAMS[0].videoPoster}
-              autoPlay
-              loop
-              muted
-              playsInline
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#08120b]/95 via-[#08120b]/30 to-transparent" />
-            <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10">
-              <div className="mx-auto max-w-3xl">
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#c9ef63]">
-                  End-to-End Poultry Infrastructure
+      {/* Deep-Dive Analysis Rows — one per sector */}
+      {ACADEMY_PROGRAMS.map((program) => {
+        const analysis = PROJECT_ANALYSIS[program.slug];
+        return (
+          <section
+            key={program.slug}
+            id={program.slug}
+            className="scroll-mt-28 px-5 py-20 lg:px-10 lg:py-28"
+            style={{
+              backgroundColor: program.slug === 'poultry' ? '#0b1a12' :
+                              program.slug === 'agriculture' ? '#0c1b12' :
+                              program.slug === 'piggery' ? '#0b1a12' : '#0c1b12',
+            }}
+          >
+            <div className="mx-auto max-w-[1280px]">
+              {/* Header */}
+              <div className="mb-10 text-center">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7e9985]">
+                  SECTOR ANALYSIS
                 </p>
-                <p className="mt-2 text-sm leading-6 text-white/60">
-                  Our Poultry Department is structured to eliminate high feed costs, poor chick
-                  quality, and fragmented market access for young farmers.
+                <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-[#d8f778] sm:text-5xl">
+                  {program.projectName}
+                </h2>
+                <p className="mt-4 max-w-2xl mx-auto text-base leading-7 text-white/60">
+                  {analysis.overview}
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <ActionLink to="/donate?sector=poultry" onNavigate={onNavigate}>
-                    Support This Project <ArrowRight className="size-4" />
-                  </ActionLink>
-                  <ActionLink to="/join?program=poultry" onNavigate={onNavigate} secondary>
-                    Join Academy <Users className="size-4" />
-                  </ActionLink>
+              </div>
+
+              {/* Video / Media */}
+              <div className="relative overflow-hidden rounded-[28px] mb-12">
+                <video
+                  className="w-full h-[400px] sm:h-[500px] object-cover"
+                  src={program.videoUrl}
+                  poster={program.videoPoster}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#08120b]/95 via-[#08120b]/30 to-transparent" />
+              </div>
+
+              {/* Specs Grid */}
+              <div className="mb-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {analysis.specs.map((spec, i) => (
+                  <article key={i} className="rounded-2xl border border-white/10 bg-white/5 p-5 glass rounded-glass">
+                    <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-white/50">
+                      {spec.label}
+                    </p>
+                    <p className="mt-1 font-display text-lg font-bold text-white">
+                      {spec.value}
+                    </p>
+                  </article>
+                ))}
+              </div>
+
+              {/* Capabilities */}
+              <div className="mb-12">
+                <h3 className="font-display text-xl font-bold text-white mb-6">
+                  Operational Capabilities
+                </h3>
+                <div className="grid gap-3 md:grid-cols-2">
+                  {analysis.capabilities.map((cap, i) => (
+                    <article
+                      key={i}
+                      className="flex gap-3 rounded-xl border border-white/10 bg-white/5 p-4 glass rounded-glass"
+                    >
+                      <Check className="size-5 shrink-0 text-[#c9ef63] mt-0.5" />
+                      <p className="text-sm leading-6 text-white/80">{cap}</p>
+                    </article>
+                  ))}
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section className="bg-[#0b1a12] px-5 py-20 lg:px-10 lg:py-28">
+              {/* Advantages */}
+              <div className="mb-12">
+                <h3 className="font-display text-xl font-bold text-white mb-6">
+                  Strategic Advantages
+                </h3>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {analysis.advantages.map((adv, i) => (
+                    <article key={i} className="rounded-2xl border border-white/10 bg-white/5 p-6 glass rounded-glass">
+                      <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#c9ef63]">
+                        {adv.title}
+                      </p>
+                      <p className="mt-2 text-sm leading-6 text-white/70">{adv.detail}</p>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              {/* Sector CTAs — only Join Academy, no Support button */}
+              <div className="flex flex-wrap gap-3 justify-center">
+                <ActionLink to={`/join?program=${program.slug}`} onNavigate={onNavigate} secondary>
+                  Join Academy <Users className="size-4" />
+                </ActionLink>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+
+      {/* Why Support Us / Governance */}
+      <section id="governance" className="scroll-mt-24 bg-[#0b1a12] px-5 py-20 lg:px-10 lg:py-28">
         <div className="mx-auto max-w-[1180px]">
-          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7e9985]">WHY SUPPORT US</p>
-          <h2 className="mt-3 font-display text-3xl font-bold text-[#d8f778] sm:text-4xl">Transparent Impact. Verified Progress.</h2>
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#7e9985]">
+            TRANSPARENT GOVERNANCE
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold text-[#d8f778] sm:text-4xl">
+            Transparent Impact. Verified Progress.
+          </h2>
           <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
               ['Granular Capital Allocation', 'Support an entire sector or ring-fence funding for a specific facility, such as a hatchery or feed mill.'],
@@ -457,6 +543,31 @@ function HomePage({ onNavigate }: { onNavigate: (path: string) => void }) {
                 <p className="mt-2 text-sm leading-6 text-white/60">{copy}</p>
               </article>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Single End CTA — loop-ring panel */}
+      <section className="px-5 py-20 lg:px-10 lg:py-28">
+        <div className="mx-auto max-w-[1100px]">
+          <div className="loop-ring relative overflow-hidden rounded-[40px] border border-white/10 bg-white/5 p-8 lg:p-14 glass rounded-glass">
+            <div className="relative z-10 mx-auto max-w-3xl text-center">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.18em] text-[#c9ef63]">
+                SUPPORT THE ECOSYSTEM
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold leading-tight tracking-[-0.03em] text-white sm:text-4xl lg:text-5xl">
+                Fund Infrastructure. Verify Every Milestone.
+              </h2>
+              <p className="mt-5 text-base leading-7 text-white/70">
+                Choose a sector master plan or the general cooperative pool. All pledges are recorded
+                in the organisation ledger with milestone-verified reporting.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3 justify-center">
+                <ActionLink to="/donate" onNavigate={onNavigate}>
+                  Support GenZ AgriRise <ArrowRight className="size-4" />
+                </ActionLink>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1032,7 +1143,8 @@ export function PublicSite(props: PublicSiteProps) {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen bg-white text-[#203627]">
+      <div className="relative isolate min-h-screen overflow-x-clip bg-[#08120b] text-white">
+        <div aria-hidden className="aurora-field fixed inset-0 -z-10" />
         <SiteHeader onNavigate={onNavigate} />
         <motion.main
           key={page}

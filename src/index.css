@@ -134,6 +134,54 @@
   border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
+.aurora-field {
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 20% 15%, rgba(201, 239, 99, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 35%, rgba(122, 196, 132, 0.12), transparent 70%),
+    radial-gradient(ellipse 65% 50% at 50% 85%, rgba(216, 247, 120, 0.10), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 10% 70%, rgba(35, 76, 52, 0.35), transparent 70%);
+  filter: blur(40px);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.08) translate(-1.5%, 2%);
+  }
+  100% {
+    transform: scale(0.96) translate(1.5%, -2%);
+  }
+}
+
+.loop-ring {
+  position: relative;
+}
+
+.loop-ring::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from 140deg,
+    rgba(201, 239, 99, 0.65),
+    rgba(122, 196, 132, 0.35),
+    rgba(201, 239, 99, 0.08),
+    rgba(216, 247, 120, 0.55),
+    rgba(35, 76, 52, 0.4),
+    rgba(201, 239, 99, 0.65)
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
 .app-shell button {
   transition:
     color 180ms ease,
